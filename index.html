@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="description" content="Daily Excellence Habit Tracker - Track your daily tasks, habits, and personal growth">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Habit Tracker">
+  
+  <title>Daily Excellence - Habit Tracker</title>
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a1a2e' width='100' height='100'/><text y='75' font-size='70' fill='%23e8b854'>✓</text></svg>">
+  
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%231a1a2e' width='180' height='180'/><text x='90' y='130' font-size='100' fill='%23e8b854' text-anchor='middle'>✓</text></svg>">
+  
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Space+Mono:wght@400;700&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #1a1a2e;
+      --cream: #fef9f3;
+      --rust: #d47350;
+      --sage: #7ba88f;
+      --gold: #e8b854;
+      --shadow: rgba(26, 26, 46, 0.15);
+      --light-shadow: rgba(26, 26, 46, 0.05);
+    }
+
+    body {
+      font-family: 'Crimson Pro', serif;
+      background: linear-gradient(135deg, #fef9f3 0%, #f5ece0 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .install-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1001;
+      box-shadow: 0 -4px 12px var(--shadow);
+      animation: slideUp 0.4s ease;
+    }
+
+    .install-banner button {
+      font-family: 'Space Mono', monospace;
+      padding: 0.5rem 1.5rem;
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+
+    .install-banner .close-btn {
+      background: transparent;
+      color: var(--cream);
+      padding: 0.5rem;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+      animation: fadeInDown 0.8s ease;
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 0 var(--gold);
+    }
+
+    .header .subtitle {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+
+    .offline-indicator {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--rust);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      z-index: 1001;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      animation: fadeIn 1s ease 0.3s both;
+    }
+
+    .nav-tab {
+      font-family: 'Space Mono', monospace;
+      padding: 0.75rem 2rem;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    .nav-tab:hover::before,
+    .nav-tab.active::before {
+      left: 0;
+    }
+
+    .nav-tab:hover,
+    .nav-tab.active {
+      color: var(--cream);
+    }
+
+    .content-section {
+      animation: fadeIn 0.6s ease;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 2rem;
+      border: 3px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--shadow);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+
+    .stat-card .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--rust);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .daily-entry {
+      background: white;
+      padding: 2.5rem;
+      border: 3px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .daily-entry h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--ink);
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 0.5rem;
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .task-category h3 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      color: var(--ink);
+      padding: 0.5rem;
+      background: var(--gold);
+      border: 2px solid var(--ink);
+    }
+
+    .task-category.education h3 { background: #b4d8f7; }
+    .task-category.company h3 { background: #ffe5b4; }
+    .task-category.research h3 { background: #c8e6c9; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      padding: 0.5rem;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .task-item:hover {
+      border-color: var(--ink);
+      background: var(--light-shadow);
+    }
+
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--ink);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .checkbox.checked {
+      background: var(--sage);
+    }
+
+    .checkbox.checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .task-item input {
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid var(--light-shadow);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1rem;
+      padding: 0.25rem;
+      background: transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .task-item input:focus {
+      outline: none;
+      border-bottom-color: var(--rust);
+    }
+
+    .habits-section {
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, var(--cream) 0%, white 100%);
+      border: 3px solid var(--ink);
+    }
+
+    .habits-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+
+    .habits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .reflection-section {
+      margin-top: 2rem;
+    }
+
+    .reflection-item {
+      margin-bottom: 1.5rem;
+    }
+
+    .reflection-item label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+      color: var(--rust);
+    }
+
+    .reflection-item textarea,
+    .reflection-item input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 3px solid var(--ink);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 80px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .reflection-item textarea:focus,
+    .reflection-item input:focus {
+      outline: none;
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+
+    .mood-energy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .rating-input {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .rating-btn {
+      min-width: 40px;
+      height: 40px;
+      border: 2px solid var(--ink);
+      background: white;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .rating-btn:hover {
+      background: var(--gold);
+    }
+
+    .rating-btn.selected {
+      background: var(--rust);
+      color: white;
+    }
+
+    .save-btn {
+      font-family: 'Space Mono', monospace;
+      padding: 1rem 3rem;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 6px 6px 0 var(--rust);
+      margin-top: 2rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .save-btn:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0 var(--rust);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .history-item {
+      background: white;
+      padding: 1.5rem;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .history-item:hover {
+      transform: translateX(-4px);
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+
+    .history-item .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .history-item .day-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .history-item .completion {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      background: var(--sage);
+      color: white;
+      border: 2px solid var(--ink);
+    }
+
+    .analytics-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .chart-card {
+      background: white;
+      padding: 2rem;
+      border: 3px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--shadow);
+    }
+
+    .chart-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+      height: 30px;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      margin-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--sage);
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.5rem;
+      color: white;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .task-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .header h1 {
+        font-size: 2.5rem;
+      }
+
+      .app-container {
+        padding: 1rem;
+      }
+
+      .daily-entry {
+        padding: 1.5rem;
+      }
+
+      .mood-energy {
+        grid-template-columns: 1fr;
+      }
+
+      .analytics-charts {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay"></div>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function HabitTrackerApp() {
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [entries, setEntries] = useState([]);
+      const [currentDay, setCurrentDay] = useState(1);
+      const [currentEntry, setCurrentEntry] = useState(getEmptyEntry());
+      const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+      const [deferredPrompt, setDeferredPrompt] = useState(null);
+      const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+      function getEmptyEntry() {
+        return {
+          day: 1,
+          date: new Date().toISOString().split('T')[0],
+          tasks: {
+            education: ['', '', ''],
+            company: ['', '', ''],
+            research: ['', '', '']
+          },
+          tasksChecked: {
+            education: [false, false, false],
+            company: [false, false, false],
+            research: [false, false, false]
+          },
+          habits: {
+            wake5am: false,
+            workout: false,
+            read10: false,
+            devotion: false
+          },
+          extraTasks: '',
+          howIFelt: '',
+          timeWasted: '',
+          improvementPlan: '',
+          accomplishments: '',
+          mood: '',
+          energy: 0,
+          productivity: ''
+        };
+      }
+
+      useEffect(() => {
+        loadData();
+
+        // PWA Install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          setDeferredPrompt(e);
+          setShowInstallPrompt(true);
+        });
+
+        // Online/Offline detection
+        window.addEventListener('online', () => setIsOnline(true));
+        window.addEventListener('offline', () => setIsOnline(false));
+
+        return () => {
+          window.removeEventListener('online', () => setIsOnline(true));
+          window.removeEventListener('offline', () => setIsOnline(false));
+        };
+      }, []);
+
+      async function handleInstallClick() {
+        if (!deferredPrompt) return;
+
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        
+        if (outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        }
+        
+        setDeferredPrompt(null);
+        setShowInstallPrompt(false);
+      }
+
+      async function loadData() {
+        try {
+          const result = await window.storage.list('entry:');
+          if (result && result.keys && result.keys.length > 0) {
+            const loadedEntries = [];
+            for (const key of result.keys) {
+              const data = await window.storage.get(key);
+              if (data && data.value) {
+                loadedEntries.push(JSON.parse(data.value));
+              }
+            }
+            loadedEntries.sort((a, b) => a.day - b.day);
+            setEntries(loadedEntries);
+            
+            if (loadedEntries.length > 0) {
+              const lastDay = loadedEntries[loadedEntries.length - 1].day;
+              setCurrentDay(lastDay + 1);
+            }
+          }
+        } catch (error) {
+          console.log('No previous data or error loading:', error);
+        }
+      }
+
+      async function saveEntry() {
+        const entryToSave = { ...currentEntry, day: currentDay };
+        
+        try {
+          await window.storage.set(`entry:${currentDay}`, JSON.stringify(entryToSave));
+          
+          const updatedEntries = [...entries];
+          const existingIndex = updatedEntries.findIndex(e => e.day === currentDay);
+          
+          if (existingIndex >= 0) {
+            updatedEntries[existingIndex] = entryToSave;
+          } else {
+            updatedEntries.push(entryToSave);
+          }
+          
+          updatedEntries.sort((a, b) => a.day - b.day);
+          setEntries(updatedEntries);
+          
+          alert(`Day ${currentDay} saved successfully!`);
+          
+          setCurrentDay(currentDay + 1);
+          setCurrentEntry(getEmptyEntry());
+        } catch (error) {
+          alert('Error saving entry: ' + error.message);
+        }
+      }
+
+      function loadEntry(day) {
+        const entry = entries.find(e => e.day === day);
+        if (entry) {
+          setCurrentEntry(entry);
+          setCurrentDay(day);
+          setActiveTab('today');
+        }
+      }
+
+      function updateTask(category, index, value) {
+        setCurrentEntry(prev => ({
+          ...prev,
+          tasks: {
+            ...prev.tasks,
+            [category]: prev.tasks[category].map((t, i) => i === index ? value : t)
+          }
+        }));
+      }
+
+      function toggleTaskCheck(category, index) {
+        setCurrentEntry(prev => ({
+          ...prev,
+          tasksChecked: {
+            ...prev.tasksChecked,
+            [category]: prev.tasksChecked[category].map((c, i) => i === index ? !c : c)
+          }
+        }));
+      }
+
+      function toggleHabit(habit) {
+        setCurrentEntry(prev => ({
+          ...prev,
+          habits: {
+            ...prev.habits,
+            [habit]: !prev.habits[habit]
+          }
+        }));
+      }
+
+      function calculateStats() {
+        const totalTasks = entries.reduce((sum, entry) => {
+          return sum + Object.values(entry.tasksChecked).flat().filter(Boolean).length;
+        }, 0);
+
+        const totalHabits = entries.reduce((sum, entry) => {
+          return sum + Object.values(entry.habits).filter(Boolean).length;
+        }, 0);
+
+        const avgEnergy = entries.length > 0 
+          ? entries.reduce((sum, e) => sum + (e.energy || 0), 0) / entries.length 
+          : 0;
+
+        const productiveDays = entries.filter(e => e.productivity === 'Fully Productive').length;
+
+        const categoryStats = {
+          education: entries.reduce((sum, e) => sum + e.tasksChecked.education.filter(Boolean).length, 0),
+          company: entries.reduce((sum, e) => sum + e.tasksChecked.company.filter(Boolean).length, 0),
+          research: entries.reduce((sum, e) => sum + e.tasksChecked.research.filter(Boolean).length, 0)
+        };
+
+        const habitStats = {
+          wake5am: entries.filter(e => e.habits.wake5am).length,
+          workout: entries.filter(e => e.habits.workout).length,
+          read10: entries.filter(e => e.habits.read10).length,
+          devotion: entries.filter(e => e.habits.devotion).length
+        };
+
+        return { totalTasks, totalHabits, avgEnergy, productiveDays, categoryStats, habitStats };
+      }
+
+      const stats = calculateStats();
+
+      return (
+        <>
+          {!isOnline && (
+            <div className="offline-indicator">
+              📵 Offline Mode
+            </div>
+          )}
+
+          {showInstallPrompt && (
+            <div className="install-banner">
+              <span>📱 Install this app for the best experience!</span>
+              <div>
+                <button onClick={handleInstallClick}>Install</button>
+                <button className="close-btn" onClick={() => setShowInstallPrompt(false)}>✕</button>
+              </div>
+            </div>
+          )}
+
+          <div className="app-container">
+            <header className="header">
+              <h1>Daily Excellence</h1>
+              <p className="subtitle">Habit Tracker</p>
+            </header>
+
+            <nav className="nav-tabs">
+              <button 
+                className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+                onClick={() => setActiveTab('dashboard')}
+              >
+                Dashboard
+              </button>
+              <button 
+                className={`nav-tab ${activeTab === 'today' ? 'active' : ''}`}
+                onClick={() => setActiveTab('today')}
+              >
+                Day {currentDay}
+              </button>
+              <button 
+                className={`nav-tab ${activeTab === 'history' ? 'active' : ''}`}
+                onClick={() => setActiveTab('history')}
+              >
+                History
+              </button>
+              <button 
+                className={`nav-tab ${activeTab === 'analytics' ? 'active' : ''}`}
+                onClick={() => setActiveTab('analytics')}
+              >
+                Analytics
+              </button>
+            </nav>
+
+            {activeTab === 'dashboard' && (
+              <div className="content-section">
+                <div className="dashboard-grid">
+                  <div className="stat-card">
+                    <div className="label">Total Days</div>
+                    <div className="value">{entries.length}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="label">Tasks Completed</div>
+                    <div className="value">{stats.totalTasks}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="label">Habits Maintained</div>
+                    <div className="value">{stats.totalHabits}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="label">Avg Energy</div>
+                    <div className="value">{stats.avgEnergy.toFixed(1)}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="label">Productive Days</div>
+                    <div className="value">{stats.productiveDays}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="label">Current Streak</div>
+                    <div className="value">{entries.length}</div>
+                  </div>
+                </div>
+
+                <div className="chart-card">
+                  <h3>Category Breakdown</h3>
+                  <div>
+                    <div style={{ marginBottom: '1rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <span>Education</span>
+                        <span>{stats.categoryStats.education} tasks</span>
+                      </div>
+                      <div className="progress-bar">
+                        <div className="progress-fill" style={{ width: `${(stats.categoryStats.education / (stats.totalTasks || 1)) * 100}%` }}>
+                          {Math.round((stats.categoryStats.education / (stats.totalTasks || 1)) * 100)}%
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '1rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <span>Company</span>
+                        <span>{stats.categoryStats.company} tasks</span>
+                      </div>
+                      <div className="progress-bar">
+                        <div className="progress-fill" style={{ width: `${(stats.categoryStats.company / (stats.totalTasks || 1)) * 100}%`, background: '#FFE5B4' }}>
+                          {Math.round((stats.categoryStats.company / (stats.totalTasks || 1)) * 100)}%
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <span>Research</span>
+                        <span>{stats.categoryStats.research} tasks</span>
+                      </div>
+                      <div className="progress-bar">
+                        <div className="progress-fill" style={{ width: `${(stats.categoryStats.research / (stats.totalTasks || 1)) * 100}%`, background: '#C8E6C9' }}>
+                          {Math.round((stats.categoryStats.research / (stats.totalTasks || 1)) * 100)}%
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'today' && (
+              <div className="content-section">
+                <div className="daily-entry">
+                  <h2>Day {currentDay} - {new Date().toLocaleDateString()}</h2>
+
+                  <div className="task-grid">
+                    {['education', 'company', 'research'].map(category => (
+                      <div key={category} className={`task-category ${category}`}>
+                        <h3>{category}</h3>
+                        {[0, 1, 2].map(i => (
+                          <div key={i} className="task-item">
+                            <div 
+                              className={`checkbox ${currentEntry.tasksChecked[category][i] ? 'checked' : ''}`}
+                              onClick={() => toggleTaskCheck(category, i)}
+                            />
+                            <input
+                              type="text"
+                              placeholder={`Task ${i + 1}`}
+                              value={currentEntry.tasks[category][i]}
+                              onChange={(e) => updateTask(category, i, e.target.value)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="habits-section">
+                    <h3>Daily Habits</h3>
+                    <div className="habits-grid">
+                      <div className="task-item">
+                        <div 
+                          className={`checkbox ${currentEntry.habits.wake5am ? 'checked' : ''}`}
+                          onClick={() => toggleHabit('wake5am')}
+                        />
+                        <span>Wake at 5:00 AM</span>
+                      </div>
+                      <div className="task-item">
+                        <div 
+                          className={`checkbox ${currentEntry.habits.workout ? 'checked' : ''}`}
+                          onClick={() => toggleHabit('workout')}
+                        />
+                        <span>Workout (3x/week)</span>
+                      </div>
+                      <div className="task-item">
+                        <div 
+                          className={`checkbox ${currentEntry.habits.read10 ? 'checked' : ''}`}
+                          onClick={() => toggleHabit('read10')}
+                        />
+                        <span>Read 10 pages</span>
+                      </div>
+                      <div className="task-item">
+                        <div 
+                          className={`checkbox ${currentEntry.habits.devotion ? 'checked' : ''}`}
+                          onClick={() => toggleHabit('devotion')}
+                        />
+                        <span>Devotion video</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="reflection-section">
+                    <div className="reflection-item">
+                      <label>Extra Tasks / Unexpected Events</label>
+                      <textarea
+                        value={currentEntry.extraTasks}
+                        onChange={(e) => setCurrentEntry({...currentEntry, extraTasks: e.target.value})}
+                        placeholder="What unplanned things happened today?"
+                      />
+                    </div>
+
+                    <div className="mood-energy">
+                      <div className="reflection-item">
+                        <label>Mood</label>
+                        <input
+                          type="text"
+                          value={currentEntry.mood}
+                          onChange={(e) => setCurrentEntry({...currentEntry, mood: e.target.value})}
+                          placeholder="😊 😐 😔"
+                        />
+                      </div>
+                      <div className="reflection-item">
+                        <label>Energy Level (1-5)</label>
+                        <div className="rating-input">
+                          {[1,2,3,4,5].map(n => (
+                            <button
+                              key={n}
+                              className={`rating-btn ${currentEntry.energy === n ? 'selected' : ''}`}
+                              onClick={() => setCurrentEntry({...currentEntry, energy: n})}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="reflection-item">
+                      <label>How I Felt About the Day</label>
+                      <textarea
+                        value={currentEntry.howIFelt}
+                        onChange={(e) => setCurrentEntry({...currentEntry, howIFelt: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="reflection-item">
+                      <label>Where I Wasted Time</label>
+                      <textarea
+                        value={currentEntry.timeWasted}
+                        onChange={(e) => setCurrentEntry({...currentEntry, timeWasted: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="reflection-item">
+                      <label>Improvement Plan for Tomorrow</label>
+                      <textarea
+                        value={currentEntry.improvementPlan}
+                        onChange={(e) => setCurrentEntry({...currentEntry, improvementPlan: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="reflection-item">
+                      <label>Accomplishments / Highlights</label>
+                      <textarea
+                        value={currentEntry.accomplishments}
+                        onChange={(e) => setCurrentEntry({...currentEntry, accomplishments: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="reflection-item">
+                      <label>Overall Productivity</label>
+                      <div className="rating-input">
+                        {['Fully Productive', 'Moderately Productive', 'Needs Improvement'].map(level => (
+                          <button
+                            key={level}
+                            className={`rating-btn ${currentEntry.productivity === level ? 'selected' : ''}`}
+                            onClick={() => setCurrentEntry({...currentEntry, productivity: level})}
+                            style={{ width: 'auto', padding: '0.5rem 1rem', fontSize: '0.75rem' }}
+                          >
+                            {level}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button className="save-btn" onClick={saveEntry}>
+                    Save Day {currentDay}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'history' && (
+              <div className="content-section">
+                <div className="chart-card">
+                  <h3>Your Journey ({entries.length} days tracked)</h3>
+                  <div className="history-list">
+                    {entries.slice().reverse().map(entry => {
+                      const tasksCompleted = Object.values(entry.tasksChecked).flat().filter(Boolean).length;
+                      const habitsCompleted = Object.values(entry.habits).filter(Boolean).length;
+                      
+                      return (
+                        <div 
+                          key={entry.day} 
+                          className="history-item"
+                          onClick={() => loadEntry(entry.day)}
+                        >
+                          <div className="day-header">
+                            <div className="day-number">Day {entry.day}</div>
+                            <div className="completion">{tasksCompleted + habitsCompleted} completed</div>
+                          </div>
+                          <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '0.85rem', color: '#666' }}>
+                            {new Date(entry.date).toLocaleDateString()} • Energy: {entry.energy}/5 • {entry.productivity || 'No rating'}
+                          </p>
+                        </div>
+                      );
+                    })}
+                    
+                    {entries.length === 0 && (
+                      <p style={{ textAlign: 'center', padding: '3rem', color: '#999' }}>
+                        No entries yet. Start tracking your first day!
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="content-section">
+                <div className="chart-card">
+                  <h3>Habit Consistency</h3>
+                  <div>
+                    {[
+                      { name: 'Wake at 5AM', count: stats.habitStats.wake5am },
+                      { name: 'Workout', count: stats.habitStats.workout },
+                      { name: 'Read 10 Pages', count: stats.habitStats.read10 },
+                      { name: 'Devotion Video', count: stats.habitStats.devotion }
+                    ].map(habit => (
+                      <div key={habit.name} style={{ marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                          <span>{habit.name}</span>
+                          <span>{habit.count} / {entries.length} days ({entries.length > 0 ? Math.round((habit.count / entries.length) * 100) : 0}%)</span>
+                        </div>
+                        <div className="progress-bar">
+                          <div 
+                            className="progress-fill" 
+                            style={{ 
+                              width: `${entries.length > 0 ? (habit.count / entries.length) * 100 : 0}%`,
+                              background: 'var(--rust)'
+                            }}
+                          >
+                            {entries.length > 0 ? Math.round((habit.count / entries.length) * 100) : 0}%
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="chart-card">
+                  <h3>Weekly Overview</h3>
+                  {entries.length > 0 ? (
+                    <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '0.85rem' }}>
+                      <p>Last 7 days average energy: <strong>{
+                        (entries.slice(-7).reduce((sum, e) => sum + (e.energy || 0), 0) / Math.min(7, entries.length)).toFixed(1)
+                      }</strong></p>
+                      <p>Tasks completed: <strong>{
+                        entries.slice(-7).reduce((sum, e) => 
+                          sum + Object.values(e.tasksChecked).flat().filter(Boolean).length, 0
+                        )
+                      }</strong></p>
+                      <p>Most productive category: <strong>{
+                        (() => {
+                          const last7 = entries.slice(-7);
+                          const catTotals = {
+                            education: last7.reduce((s, e) => s + e.tasksChecked.education.filter(Boolean).length, 0),
+                            company: last7.reduce((s, e) => s + e.tasksChecked.company.filter(Boolean).length, 0),
+                            research: last7.reduce((s, e) => s + e.tasksChecked.research.filter(Boolean).length, 0)
+                          };
+                          return Object.keys(catTotals).reduce((a, b) => catTotals[a] > catTotals[b] ? a : b);
+                        })()
+                      }</strong></p>
+                    </div>
+                  ) : (
+                    <p>No data yet</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      );
+    }
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(reg => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed'));
+      });
+    }
+
+    ReactDOM.render(<HabitTrackerApp />, document.getElementById('root'));
+  </script>
+</body>
+</html>
